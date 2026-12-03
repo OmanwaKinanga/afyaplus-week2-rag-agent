@@ -13,14 +13,14 @@ from llama_index.core import (
     load_index_from_storage,
 )
 from llama_index.core.node_parser import SentenceSplitter
-from llama_index.embeddings.openai import OpenAIEmbedding
+from llama_index.embeddings.ollama import OllamaEmbedding
 
 load_dotenv()
 
 MANUALS_DIR = Path(__file__).parent / "knowledge" / "manuals"
 INDEX_DIR = Path(__file__).parent / "knowledge" / "index"
 
-EMBED_MODEL = os.getenv("EMBED_MODEL", "text-embedding-3-small")
+EMBED_MODEL = os.getenv("EMBED_MODEL", "nomic-embed-text")
 
 
 def build_index() -> VectorStoreIndex:
@@ -35,7 +35,7 @@ def build_index() -> VectorStoreIndex:
     splitter = SentenceSplitter(chunk_size=400, chunk_overlap=60)
     nodes = splitter.get_nodes_from_documents(documents)
 
-    embed_model = OpenAIEmbedding(model=EMBED_MODEL)
+    embed_model = OllamaEmbedding(model_name=EMBED_MODEL, base_url=os.getenv("OLLAMA_HOST", "http://localhost:11434"))
     index = VectorStoreIndex(nodes, embed_model=embed_model)
     index.storage_context.persist(persist_dir=str(INDEX_DIR))
     return index
@@ -65,8 +65,6 @@ def get_knowledge_tool(index: VectorStoreIndex):
         for node in nodes:
             source = node.node.metadata.get("file_name", "unknown")
             chunks.append(f"[{source}] {node.node.get_content().strip()}")
-        return "
-
-".join(chunks)
+        return "\n\n".join(chunks)
 
     return search_knowledge
