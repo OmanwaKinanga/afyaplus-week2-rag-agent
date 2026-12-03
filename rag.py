@@ -24,10 +24,12 @@ EMBED_MODEL = os.getenv("EMBED_MODEL", "nomic-embed-text")
 
 
 def build_index() -> VectorStoreIndex:
+    embed_model = OllamaEmbedding(model_name=EMBED_MODEL, base_url=os.getenv("OLLAMA_HOST", "http://localhost:11434"))
+
     # reuse the saved index if we already built it, saves re-embedding
     if (INDEX_DIR / "docstore.json").exists():
         storage = StorageContext.from_defaults(persist_dir=str(INDEX_DIR))
-        return load_index_from_storage(storage)
+        return load_index_from_storage(storage, embed_model=embed_model)
 
     documents = SimpleDirectoryReader(str(MANUALS_DIR)).load_data()
 
@@ -35,7 +37,6 @@ def build_index() -> VectorStoreIndex:
     splitter = SentenceSplitter(chunk_size=400, chunk_overlap=60)
     nodes = splitter.get_nodes_from_documents(documents)
 
-    embed_model = OllamaEmbedding(model_name=EMBED_MODEL, base_url=os.getenv("OLLAMA_HOST", "http://localhost:11434"))
     index = VectorStoreIndex(nodes, embed_model=embed_model)
     index.storage_context.persist(persist_dir=str(INDEX_DIR))
     return index
