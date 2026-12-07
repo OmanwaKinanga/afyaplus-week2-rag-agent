@@ -46,15 +46,6 @@ De-masking (pii_masking.py)         <- real values put back before showing the a
   in `.env` to run the agent on local Ollama (`mistral`) instead of the cloud
   model.
 
-## Running it
-
-```bash
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env   # add your OPENAI_API_KEY
-python agent.py
-```
 
 ## Token management
 
