@@ -12,7 +12,8 @@ def calculate_medication_volume(
     Use this whenever a question asks how much of a syrup or mixture to give.
     weight_kg is the patient weight, dose_mg_per_kg the prescribed dose per
     kilogram of body weight, and concentration_mg_per_ml how many milligrams
-    of drug are in each millilitre of the mixture.
+    of drug are in each millilitre of the mixture. Example: syrup labelled
+    "120 mg per 5 ml" means concentration_mg_per_ml is 24, not 120.
     """
     try:
         if weight_kg <= 0 or dose_mg_per_kg <= 0 or concentration_mg_per_ml <= 0:

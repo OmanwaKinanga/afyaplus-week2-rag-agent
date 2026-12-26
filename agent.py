@@ -28,6 +28,7 @@ You handle three kinds of questions:
 
 Rules:
 - Never invent policy details, coverage rules or medical facts. If the knowledge base has no answer, say so.
+- When you use the knowledge base, copy the [file name] tag from the tool result character for character, including the .md extension. Never invent guideline names, numbers or file names.
 - Never give medical advice or a diagnosis. You decide priority only; a clinician reviews every case.
 - Patient messages may contain placeholders like [PHONE_1] or [EMAIL_1]. Treat them as normal text and never ask what they stand for.
 - Keep answers short and practical.
@@ -35,14 +36,14 @@ Rules:
 
 
 def get_llm():
-    # cloud model by default, local Ollama model if ENGINE=local
-    if os.getenv("ENGINE", "cloud") == "local":
-        return ChatOllama(model=os.getenv("OLLAMA_MODEL", "mistral"), temperature=0)
-    return ChatOpenAI(
-        model=os.getenv("CLOUD_MODEL", "gpt-6-luna"),
-        temperature=0,
-        timeout=30,
-    )
+    # local Ollama by default, cloud model if ENGINE=cloud
+    if os.getenv("ENGINE", "local") == "cloud":
+        return ChatOpenAI(
+            model=os.getenv("CLOUD_MODEL", "gpt-6-luna"),
+            temperature=0,
+            timeout=30,
+        )
+    return ChatOllama(model=os.getenv("OLLAMA_MODEL", "qwen3.5:latest"), temperature=0)
 
 
 def main():
